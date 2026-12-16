@@ -1,0 +1,17 @@
+{
+  "name": "clean_alpha",
+  "display_name": "Clean Alpha",
+  "banner_bg_rgba": [12, 18, 28, 220],
+  "banner_border_rgba": [0, 229, 160, 255],
+  "banner_text_rgba": [245, 248, 255, 255],
+  "accent_rgba": [0, 229, 160, 255],
+  "ticker_bg_rgba": [0, 229, 160, 235],
+  "ticker_text_rgba": [10, 14, 20, 255],
+  "subtitle_font": "Segoe UI",
+  "subtitle_font_size": 62,
+  "subtitle_primary_ass": "&H00FFFFFF",
+  "subtitle_highlight_ass": "&H00A0E500",
+  "subtitle_outline_ass": "&H00101010",
+  "subtitle_outline_width": 4,
+  "subtitle_margin_v": 270
+}

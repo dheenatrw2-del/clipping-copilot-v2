@@ -1,0 +1,40 @@
+{
+  "app": {
+    "host": "127.0.0.1",
+    "port": 8787,
+    "workspace_dir": "workspace"
+  },
+  "ffmpeg": {
+    "ffmpeg_bin": "ffmpeg",
+    "ffprobe_bin": "ffprobe",
+    "preset": "veryfast",
+    "crf": 22,
+    "threads": 4,
+    "target_width": 1080,
+    "target_height": 1920,
+    "target_fps": 30,
+    "target_lufs": -14.0
+  },
+  "whisper": {
+    "enabled": true,
+    "model_size": "tiny",
+    "compute_type": "int8",
+    "language": "en",
+    "cpu_threads": 4
+  },
+  "pipeline": {
+    "max_clips_per_job": 3,
+    "max_revisions_per_clip": 2,
+    "default_layout": "blur_bg",
+    "cleanup_temp_wav": true
+  },
+  "openrouter": {
+    "explicitly_approved": false,
+    "api_key_env": "OPENROUTER_API_KEY",
+    "selected_free_model": "meta-llama/llama-3.3-70b-instruct:free",
+    "allow_fallbacks": false,
+    "require_zero_cost": true,
+    "max_transcript_chars": 12000,
+    "timeout_seconds": 45
+  }
+}

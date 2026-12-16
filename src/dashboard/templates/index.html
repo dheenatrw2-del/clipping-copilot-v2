@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Clipping Copilot V2{% endblock %}
+{% block content %}
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+<section class="grid-two">
+  <div class="card">
+    <h2>Create New Clipping Job</h2>
+    <p class="muted">Supply your source video and campaign rules manually. Processing runs 100% locally on Windows.</p>
+    <form action="{{ url_for('create_job') }}" method="post" enctype="multipart/form-data" class="form-stack">
+      <label>Upload Source Video (MP4 / MOV / MKV)
+        <input type="file" name="video_file" accept="video/*">
+      </label>
+      <label>Or Local Windows Video Path (faster for large files)
+        <input type="text" name="local_video_path" placeholder="D:\videos\stream_recording.mp4">
+      </label>
+
+      <div class="row-two">
+        <label>Coin Name *
+          <input type="text" name="coin_name" required placeholder="Pepe">
+        </label>
+        <label>Ticker *
+          <input type="text" name="ticker" required placeholder="$PEPE">
+        </label>
+      </div>
+
+      <div class="row-two">
+        <label>CTA Text
+          <input type="text" name="cta_text" value="DYOR | Community Clip">
+        </label>
+        <label>Required Disclaimer
+          <input type="text" name="required_disclaimer" placeholder="Not Financial Advice">
+        </label>
+      </div>
+
+      <div class="row-two">
+        <label>Style Preset
+          <select name="style_preset">
+            <option value="meme_bold">Meme Bold (Yellow/Black)</option>
+            <option value="clean_alpha">Clean Alpha (Neon Mint)</option>
+          </select>
+        </label>
+        <label>9:16 Layout
+          <select name="layout">
+            <option value="blur_bg" {% if settings.pipeline.default_layout == 'blur_bg' %}selected{% endif %}>Blurred Background (No Cutoff)</option>
+            <option value="center_crop" {% if settings.pipeline.default_layout == 'center_crop' %}selected{% endif %}>Center Crop (Zoomed)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="row-three">
+        <label>Min Sec
+          <input type="number" step="0.5" name="min_clip_seconds" value="10">
+        </label>
+        <label>Max Sec
+          <input type="number" step="0.5" name="max_clip_seconds" value="45">
+        </label>
+        <label>Max Clips
+          <input type="number" min="1" max="5" name="max_clips" value="3">
+        </label>
+      </div>
+
+      <div class="row-two">
+        <label>Hashtags (comma separated)
+          <input type="text" name="hashtags" value="#memecoin, #crypto">
+        </label>
+        <label>Banned Words (comma separated)
+          <input type="text" name="banned_words" placeholder="guaranteed, 1000x">
+        </label>
+      </div>
+
+      <div class="row-two">
+        <label>Optional Subtitles (.srt)
+          <input type="file" name="subtitle_file" accept=".srt">
+        </label>
+        <label>Optional Token Logo (.png)
+          <input type="file" name="logo_file" accept="image/png,image/jpeg">
+        </label>
+      </div>
+
+      <button type="submit" class="btn-primary">Queue Clipping Job</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Recent Jobs</h2>
+    {% if not jobs %}
+      <p class="muted">No jobs queued yet. Submit a video on the left to start.</p>
+    {% else %}
+      <div class="job-list">
+        {% for j in jobs %}
+          <a href="{{ url_for('job_detail', job_id=j.job_id) }}" class="job-item">
+            <div>
+              <strong>{{ j.coin_name }} ({{ j.ticker }})</strong>
+              <div class="muted small">{{ j.job_id }} • {{ j.current_step }}</div>
+            </div>
+            <div class="job-meta">
+              <span class="pill pill-{{ j.status | lower }}">{{ j.status }}</span>
+              <span class="small">{{ j.progress }}%</span>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

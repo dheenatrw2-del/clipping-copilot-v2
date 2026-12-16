@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}{{ job.coin_name }} ({{ job.ticker }}) — Job Detail{% endblock %}
+{% block content %}
+{% if notice %}
+<div class="alert alert-info">{{ notice }}</div>
+{% endif %}
+
+<div class="card">
+  <div class="header-row">
+    <div>
+      <h2>{{ job.coin_name }} ({{ job.ticker }})</h2>
+      <div class="muted small">Job ID: {{ job.job_id }} • Step: <span id="step-label">{{ job.current_step }}</span></div>
+    </div>
+    <div>
+      <span id="status-pill" class="pill pill-{{ job.status | lower }}">{{ job.status }}</span>
+    </div>
+  </div>
+  <div class="progress-wrap">
+    <div id="progress-bar" class="progress-bar" style="width: {{ job.progress }}%"></div>
+  </div>
+  {% if job.error_message %}
+    <p class="error-text">{{ job.error_message }}</p>
+  {% endif %}
+  {% if has_outputs %}
+    <p class="small"><strong>Output Folder:</strong> <code>{{ output_dir }}</code></p>
+  {% endif %}
+</div>
+
+<section class="grid-two">
+  <div class="card">
+    <h3>Generated Clips ({{ clips|length }})</h3>
+    {% if not clips %}
+      <p class="muted">Clips will appear here once rendering begins.</p>
+    {% else %}
+      {% for c in clips %}
+        <div class="clip-card">
+          <div class="header-row">
+            <strong>{{ c.clip_id }} — {{ c.hook_title }}</strong>
+            <span class="pill {{ 'pill-completed' if c.qa_passed else 'pill-needs_human_review' }}">
+              {{ c.status }} (rev {{ c.revision }})
+            </span>
+          </div>
+          <p class="small muted">{{ c.qa_summary }}</p>
+          {% if c.render_path %}
+            <video controls class="clip-preview" src="{{ url_for('stream_clip_video', job_id=job.job_id, clip_id=c.clip_id) }}"></video>
+            <div class="actions-row">
+              <a class="btn-secondary" href="{{ url_for('download_clip', job_id=job.job_id, clip_id=c.clip_id) }}">Download MP4</a>
+            </div>
+          {% endif %}
+          <form action="{{ url_for('rerender_clip', job_id=job.job_id, clip_id=c.clip_id) }}" method="post" class="rerender-form">
+            <input type="text" name="hook_title" value="{{ c.hook_title }}" placeholder="Edit hook title">
+            <div class="row-two">
+              <input type="number" step="0.1" name="start" placeholder="New start (s)">
+              <input type="number" step="0.1" name="end" placeholder="New end (s)">
+            </div>
+            <button type="submit" class="btn-secondary">Edit &amp; Re-render Clip</button>
+          </form>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3>Live Pipeline Log</h3>
+    <ul id="event-log" class="log-list">
+      {% for e in events %}
+        <li><span class="muted">[{{ e.step }}]</span> {{ e.message }}</li>
+      {% endfor %}
+    </ul>
+
+    {% if prompt_text %}
+      <hr>
+      <h3>Zero-API Manual Prompt Mode</h3>
+      <p class="small muted">Copy this compressed prompt into any free web chat, then paste the JSON response below to re-run with custom hooks/timestamps.</p>
+      <textarea readonly rows="6" class="mono">{{ prompt_text }}</textarea>
+      <form action="{{ url_for('save_manual_brief', job_id=job.job_id) }}" method="post" class="form-stack">
+        <textarea name="manual_json" rows="4" class="mono" placeholder='{"clips": [{"start": 0.0, "end": 20.0, "hook_title": "YOUR HOOK", "social_caption": "..."}]}'></textarea>
+        <button type="submit" class="btn-secondary">Apply Manual JSON &amp; Re-run</button>
+      </form>
+    {% endif %}
+  </div>
+</section>
+
+{% if job.status in ['QUEUED', 'RUNNING'] %}
+<script>
+  const lastId = {{ events[-1].id if events else 0 }};
+  const src = new EventSource("{{ url_for('stream_job_events', job_id=job.job_id) }}?after_id=" + lastId);
+  src.onmessage = (ev) => {
+    const data = JSON.parse(ev.data);
+    document.getElementById("step-label").textContent = data.step;
+    document.getElementById("progress-bar").style.width = data.progress + "%";
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="muted">[${data.step}]</span> ${data.message}`;
+    document.getElementById("event-log").appendChild(li);
+  };
+  src.addEventListener("done", () => {
+    src.close();
+    window.location.reload();
+  });
+</script>
+{% endif %}
+{% endblock %}

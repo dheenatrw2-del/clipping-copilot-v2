@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Settings — Clipping Copilot V2{% endblock %}
+{% block content %}
+{% if notice %}<div class="alert alert-info">{{ notice }}</div>{% endif %}
+{% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+
+<div class="card">
+  <h2>Local Settings &amp; Zero-Budget AI Guardrails</h2>
+  <p class="muted">Paid APIs and automatic fallbacks to paid models are permanently blocked at the configuration layer.</p>
+  <form action="{{ url_for('update_settings') }}" method="post" class="form-stack">
+    <div class="row-two">
+      <label>Default 9:16 Layout
+        <select name="default_layout">
+          <option value="blur_bg" {% if settings.pipeline.default_layout == 'blur_bg' %}selected{% endif %}>Blurred Background</option>
+          <option value="center_crop" {% if settings.pipeline.default_layout == 'center_crop' %}selected{% endif %}>Center Crop</option>
+        </select>
+      </label>
+      <label>Max Revisions Per Clip
+        <input type="number" min="0" max="5" name="max_revisions_per_clip" value="{{ settings.pipeline.max_revisions_per_clip }}">
+      </label>
+    </div>
+
+    <div class="row-two">
+      <label class="checkbox-row">
+        <input type="checkbox" name="whisper_enabled" {% if settings.whisper.enabled %}checked{% endif %}>
+        Enable Local Offline Whisper Transcription (when installed)
+      </label>
+      <label>Whisper Model Size
+        <select name="whisper_model_size">
+          <option value="tiny" {% if settings.whisper.model_size == 'tiny' %}selected{% endif %}>tiny (lowest RAM)</option>
+          <option value="base" {% if settings.whisper.model_size == 'base' %}selected{% endif %}>base (balanced)</option>
+        </select>
+      </label>
+    </div>
+
+    <hr>
+    <h3>Free OpenRouter Approval Gate</h3>
+    <label class="checkbox-row">
+      <input type="checkbox" name="openrouter_approved" {% if settings.openrouter.explicitly_approved %}checked{% endif %}>
+      I explicitly approve using free OpenRouter (:free) models via OPENROUTER_API_KEY
+    </label>
+    <label>Approved Free Model (Allowlisted Only)
+      <select name="selected_free_model">
+        {% for m in allowlist %}
+          <option value="{{ m }}" {% if settings.openrouter.selected_free_model == m %}selected{% endif %}>{{ m }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <p class="small muted">Fallback to paid models: <strong>LOCKED OFF (false)</strong> • Cost limit: <strong>ZERO ($0)</strong></p>
+    <button type="submit" class="btn-primary">Save Local Settings</button>
+  </form>
+</div>
+{% endblock %}
